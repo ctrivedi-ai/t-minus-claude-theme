@@ -1,0 +1,15 @@
+{
+  "name": "t-minus",
+  "description": "The T-Minus launch theme for Claude.",
+  "owner": {
+    "name": "ctrivedi-ai"
+  },
+  "plugins": [
+    {
+      "name": "t-minus",
+      "source": "./",
+      "description": "A launch-themed look for the Claude desktop app: Night and Day variants, rocket backdrop, T-minus status line and flight-stage tracker.",
+      "category": "themes"
+    }
+  ]
+}

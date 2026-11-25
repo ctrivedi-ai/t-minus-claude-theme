@@ -1,0 +1,8 @@
+# Types the engine generates when it loads the mod
+.claude-plugin/types/
+
+# Editor and OS clutter
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store
