@@ -1,6 +1,33 @@
-# T-Minus
+<h1 align="center">
+  <img src="icon.png" width="72" alt=""><br>
+  T-Minus
+</h1>
 
-A launch-themed look for the Claude desktop app.
+<p align="center"><b>A launch-themed look for the Claude desktop app. Every turn is a liftoff.</b></p>
+
+<p align="center">
+  <a href="https://github.com/ctrivedi-ai/t-minus-claude-theme/actions/workflows/secret-scan.yml"><img src="https://github.com/ctrivedi-ai/t-minus-claude-theme/actions/workflows/secret-scan.yml/badge.svg?branch=main" alt="Secret scan"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-788c5d" alt="Apache-2.0 license"></a>
+  <a href="https://github.com/ctrivedi-ai/t-minus-claude-theme/releases/latest"><img src="https://img.shields.io/badge/release-v0.1.0-ff6a1a" alt="Latest release"></a>
+</p>
+
+```
+/plugin install t-minus --marketplace ctrivedi-ai/t-minus-claude-theme
+```
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/hero-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="docs/hero-light.svg">
+    <img src="docs/hero-dark.svg" width="820" alt="T-Minus in the Claude desktop app. While Claude works, the steel rocket behind the chat lifts off and climbs, the flight-stage tracker above the prompt reaches MAX-Q, and the status line counts mission elapsed time.">
+  </picture>
+  <br>
+  <sub>An illustration of a turn in flight: Night Launch in dark mode, Stainless Day in light.</sub>
+</p>
+
+If T-Minus makes your sessions a little more fun, star the repo so other Claude users can find it.
+
+## What you get
 
 - **Night Launch and Stainless Day.** Deep-space navy with ignition orange by night, brushed steel and morning sky by day. The look follows the app's light or dark mode, or you can pin one variant.
 - **Rocket backdrop.** A steel two-stage rocket waits on the pad beside its tower, venting. When Claude starts working, it lifts off: the pad drops away, the engines burn and stars (or clouds, by day) stream past. When the turn ends, it's back on the pad.
