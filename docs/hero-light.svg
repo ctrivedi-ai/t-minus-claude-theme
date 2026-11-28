@@ -90,12 +90,12 @@ text{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial
 
 <rect x="40" y="132" width="560" height="296" rx="12" class="glass"/>
 <text x="60" y="162">I'll read the client first, then add backoff and a test for it.</text>
-<text x="60" y="198" class="mono ok">●</text><text x="80" y="198" class="mono">Read</text><text x="130" y="198" class="mono mu">src/upload/client.ts</text>
-<text x="60" y="226" class="mono ok">●</text><text x="80" y="226" class="mono">Edit</text><text x="130" y="226" class="mono mu">src/upload/client.ts</text><text x="320" y="226" class="mono ok">+38</text><text x="356" y="226" class="mono ac">−4</text>
+<text x="60" y="198" class="mono ok">●</text><text x="80" y="198" class="mono">Read</text><text x="129.6" y="198" class="mono mu">src/upload/client.ts</text>
+<text x="60" y="226" class="mono ok">●</text><text x="80" y="226" class="mono">Edit</text><text x="129.6" y="226" class="mono mu">src/upload/client.ts</text><text x="320" y="226" class="mono ok">+38</text><text x="356" y="226" class="mono ac">−4</text>
 <text x="60" y="254" class="mono ok">●</text><text x="80" y="254" class="mono">Write</text><text x="138" y="254" class="mono mu">src/upload/client.test.ts</text>
 <text x="60" y="290" class="sub">Retries now back off at 250 ms, 500 ms and 1 s, and give up after</text>
 <text x="60" y="312" class="sub">three tries on a network error. Running the tests:</text>
-<text x="60" y="348" class="mono ac pulse">◉</text><text x="80" y="348" class="mono">Bash</text><text x="130" y="348" class="mono mu">npm test -- upload</text>
+<text x="60" y="348" class="mono ac pulse">◉</text><text x="80" y="348" class="mono">Bash</text><text x="129.6" y="348" class="mono mu">npm test -- upload</text>
 <text x="80" y="376" class="mono mu">✓ retries a dropped connection</text>
 <text x="80" y="398" class="mono mu">✓ gives up after three tries</text>
 
@@ -105,8 +105,7 @@ text{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial
 <text x="60" y="525" class="mu">Reply to Claude…</text>
 <circle cx="572" cy="520" r="15" fill="#d97757"/>
 <path d="M572 527V513M566 519L572 513L578 519" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="40" y="574" class="mono ac f1">T+01:39</text><text x="40" y="574" class="mono ac f2">T+01:40</text><text x="40" y="574" class="mono ac f3">T+01:41</text><text x="40" y="574" class="mono ac f4">T+01:42</text>
-<text x="112" y="574" class="mono mu">mission elapsed</text>
+<text x="40" y="574" class="mono ac f1">T+01:39</text><text x="40" y="574" class="mono ac f2">T+01:40</text><text x="40" y="574" class="mono ac f3">T+01:41</text><text x="40" y="574" class="mono ac f4">T+01:42</text><text x="112" y="574" class="mono mu">mission elapsed</text>
 </g>
 </g>
 <rect x=".5" y=".5" width="899" height="599" rx="14" fill="none" stroke="#dedcd1"/>

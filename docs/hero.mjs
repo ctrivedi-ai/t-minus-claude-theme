@@ -17,14 +17,19 @@ const W = 900, H = 600, TOP = 40
 const SANS = `-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif`
 const MONO = `ui-monospace, 'SF Mono', 'Cascadia Mono', Consolas, Menlo, monospace`
 
-function hero(mode) {
+const STAGES = ['COUNTDOWN', 'LIFTOFF', 'MAX-Q', 'STAGE SEP', 'LANDED']
+const MAX_Q = 2, LANDED = 4
+
+function hero(mode, now = MAX_Q) {
   const p = PAL[mode]
+  const flying = now > 0 && now < LANDED
   // Force the scene's own light/dark switch, so each file shows one variant whatever the viewer's system says.
-  const scene = sceneSvg('flight')
+  const scene = sceneSvg(flying ? 'flight' : 'pad')
     .replace('@media (prefers-color-scheme: light)', mode === 'light' ? '@media all' : '@media not all')
     .replace('<svg xmlns="http://www.w3.org/2000/svg" viewBox', `<svg x="0" y="${TOP}" width="${W}" height="${H - TOP}" viewBox`)
 
-  const stages = [['COUNTDOWN', 'done'], ['LIFTOFF', 'done'], ['MAX-Q', 'now'], ['STAGE SEP', 'next'], ['LANDED', 'next']]
+  // Same rule as the AbovePrompt band in hooks/register.tsx.
+  const stages = STAGES.map((name, i) => [name, i < now || now === LANDED ? 'done' : i === now ? 'now' : 'next'])
   let x = 40
   const tracker = stages.map(([name, s]) => {
     const dot = s === 'done' ? '●' : s === 'now' ? '◉' : '○'
@@ -34,12 +39,36 @@ function hero(mode) {
     return t
   }).join('')
 
-  const ticks = ['01:39', '01:40', '01:41', '01:42']
-    .map((t, i) => `<text x="40" y="574" class="mono ac f${i + 1}">T+${t}</text>`).join('')
+  const ticks = flying
+    ? ['01:39', '01:40', '01:41', '01:42'].map((t, i) => `<text x="40" y="574" class="mono ac f${i + 1}">T+${t}</text>`).join('') +
+      `<text x="112" y="574" class="mono mu">mission elapsed</text>`
+    : `<text x="40" y="574" class="mono ac">T-${now === LANDED ? 142 : 200}k tokens</text><text x="156" y="574" class="mono mu">left in the context window</text>`
+
+  // The reply grows as the flight goes on: nothing before liftoff, tools by MAX-Q, a subagent at STAGE SEP.
+  const tool = (y, s, name, arg, extra = '') =>
+    `<text x="60" y="${y}" class="mono ${s === 'now' ? 'ac pulse' : 'ok'}">${s === 'now' ? '◉' : '●'}</text><text x="80" y="${y}" class="mono">${name}</text><text x="${80 + name.length * 8.4 + 16}" y="${y}" class="mono mu">${arg}</text>${extra}`
+  const rows = [`<text x="60" y="162">I'll read the client first, then add backoff and a test for it.</text>`]
+  if (now >= MAX_Q) rows.push(
+    tool(198, 'done', 'Read', 'src/upload/client.ts'),
+    tool(226, 'done', 'Edit', 'src/upload/client.ts', `<text x="320" y="226" class="mono ok">+38</text><text x="356" y="226" class="mono ac">−4</text>`),
+    tool(254, 'done', 'Write', 'src/upload/client.test.ts'),
+    `<text x="60" y="290" class="sub">Retries now back off at 250 ms, 500 ms and 1 s, and give up after</text>`,
+    `<text x="60" y="312" class="sub">three tries on a network error. Running the tests:</text>`,
+    tool(348, now === MAX_Q ? 'now' : 'done', 'Bash', 'npm test -- upload'),
+    `<text x="80" y="376" class="mono mu">✓ retries a dropped connection</text>`)
+  if (now === MAX_Q || now === LANDED) rows.push(`<text x="80" y="398" class="mono mu">✓ gives up after three tries</text>`)
+  if (now === 3) rows.push(tool(398, 'now', 'Agent', 'review the retry logic'))
+  const bottom = now >= MAX_Q ? 428 : 184
+  const reply = now === 0 ? '' : `<rect x="40" y="132" width="560" height="${bottom - 132}" rx="12" class="glass"/>\n${rows.join('\n')}`
+  const moment = ['Before a turn, the rocket waits on the pad and the status line counts the tokens left',
+    'As a turn starts, the rocket lifts off and the status line counts mission elapsed time',
+    'While Claude works, the rocket behind the chat lifts off and climbs, the flight-stage tracker above the prompt reaches MAX-Q, and the status line counts mission elapsed time',
+    'When a subagent splits off, the tracker reaches STAGE SEP',
+    'When the turn ends, the rocket is back on the pad, every stage is lit and the status line counts the tokens left'][now]
 
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-labelledby="t d">
 <title id="t">T-Minus in the Claude desktop app, ${mode === 'dark' ? 'Night Launch' : 'Stainless Day'}</title>
-<desc id="d">An illustration. While Claude works, the rocket behind the chat lifts off and climbs, the flight-stage tracker above the prompt reaches MAX-Q, and the status line counts mission elapsed time.</desc>
+<desc id="d">An illustration. ${moment}.</desc>
 <style>
 text{font-family:${SANS};font-size:14px;fill:${p.text}}
 .mono{font-family:${MONO};font-size:13px}
@@ -67,16 +96,7 @@ ${scene}
 <rect x="236" y="68" width="364" height="44" rx="12" class="glass"/>
 <text x="254" y="95">Add retries to the upload client, with tests.</text>
 
-<rect x="40" y="132" width="560" height="296" rx="12" class="glass"/>
-<text x="60" y="162">I'll read the client first, then add backoff and a test for it.</text>
-<text x="60" y="198" class="mono ok">●</text><text x="80" y="198" class="mono">Read</text><text x="130" y="198" class="mono mu">src/upload/client.ts</text>
-<text x="60" y="226" class="mono ok">●</text><text x="80" y="226" class="mono">Edit</text><text x="130" y="226" class="mono mu">src/upload/client.ts</text><text x="320" y="226" class="mono ok">+38</text><text x="356" y="226" class="mono ac">−4</text>
-<text x="60" y="254" class="mono ok">●</text><text x="80" y="254" class="mono">Write</text><text x="138" y="254" class="mono mu">src/upload/client.test.ts</text>
-<text x="60" y="290" class="sub">Retries now back off at 250 ms, 500 ms and 1 s, and give up after</text>
-<text x="60" y="312" class="sub">three tries on a network error. Running the tests:</text>
-<text x="60" y="348" class="mono ac pulse">◉</text><text x="80" y="348" class="mono">Bash</text><text x="130" y="348" class="mono mu">npm test -- upload</text>
-<text x="80" y="376" class="mono mu">✓ retries a dropped connection</text>
-<text x="80" y="398" class="mono mu">✓ gives up after three tries</text>
+${reply}
 
 ${tracker}
 
@@ -85,7 +105,6 @@ ${tracker}
 <circle cx="572" cy="520" r="15" fill="${p.send}"/>
 <path d="M572 527V513M566 519L572 513L578 519" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
 ${ticks}
-<text x="112" y="574" class="mono mu">mission elapsed</text>
 </g>
 </g>
 <rect x=".5" y=".5" width="${W - 1}" height="${H - 1}" rx="14" fill="none" stroke="${p.frameLine}"/>
@@ -94,5 +113,9 @@ ${ticks}
 }
 
 mkdirSync(join(dir, 'docs'), { recursive: true })
-for (const mode of ['dark', 'light']) writeFileSync(join(dir, `docs/hero-${mode}.svg`), hero(mode))
-console.log('wrote docs/hero-dark.svg, docs/hero-light.svg')
+mkdirSync(join(dir, 'docs/stages'), { recursive: true })
+for (const mode of ['dark', 'light']) {
+  writeFileSync(join(dir, `docs/hero-${mode}.svg`), hero(mode))
+  STAGES.forEach((name, i) => writeFileSync(join(dir, `docs/stages/${name.toLowerCase().replace(' ', '-')}-${mode}.svg`), hero(mode, i)))
+}
+console.log('wrote docs/hero-{dark,light}.svg and docs/stages/<stage>-{dark,light}.svg')

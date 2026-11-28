@@ -34,6 +34,21 @@ If T-Minus makes your sessions a little more fun, star the repo so other Claude 
 - **T-minus status line.** While Claude works, mission elapsed time counts up: `T+01:42`. Otherwise it counts down the tokens left in the context window: `T-142k tokens`.
 - **Flight-stage tracker.** A row above the prompt follows each turn: `COUNTDOWN → LIFTOFF → MAX-Q → STAGE SEP → LANDED`. Liftoff is a turn starting, Max-Q is tools running, Stage Sep is a subagent splitting off, and Landed is the turn ending.
 
+## A turn, stage by stage
+
+<table>
+<tr><td width="480"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/stages/countdown-dark.svg"><source media="(prefers-color-scheme: light)" srcset="docs/stages/countdown-light.svg"><img src="docs/stages/countdown-dark.svg" width="480" alt="Countdown: the rocket waits on the pad and the status line shows T-200k tokens."></picture></td>
+<td><b>COUNTDOWN</b><br>Waiting for your prompt. The rocket vents on the pad and the status line counts the tokens left.</td></tr>
+<tr><td><picture><source media="(prefers-color-scheme: dark)" srcset="docs/stages/liftoff-dark.svg"><source media="(prefers-color-scheme: light)" srcset="docs/stages/liftoff-light.svg"><img src="docs/stages/liftoff-dark.svg" width="480" alt="Liftoff: the rocket leaves the pad and the status line starts counting mission elapsed time."></picture></td>
+<td><b>LIFTOFF</b><br>Claude starts working. The rocket lifts off and the status line counts up from T+00:00.</td></tr>
+<tr><td><picture><source media="(prefers-color-scheme: dark)" srcset="docs/stages/max-q-dark.svg"><source media="(prefers-color-scheme: light)" srcset="docs/stages/max-q-light.svg"><img src="docs/stages/max-q-dark.svg" width="480" alt="Max-Q: tools are running and the rocket climbs through the stars."></picture></td>
+<td><b>MAX-Q</b><br>Tools are running. The rocket climbs and the sky streams past.</td></tr>
+<tr><td><picture><source media="(prefers-color-scheme: dark)" srcset="docs/stages/stage-sep-dark.svg"><source media="(prefers-color-scheme: light)" srcset="docs/stages/stage-sep-light.svg"><img src="docs/stages/stage-sep-dark.svg" width="480" alt="Stage Sep: a subagent splits off to review the work."></picture></td>
+<td><b>STAGE SEP</b><br>A subagent splits off to work on its own.</td></tr>
+<tr><td><picture><source media="(prefers-color-scheme: dark)" srcset="docs/stages/landed-dark.svg"><source media="(prefers-color-scheme: light)" srcset="docs/stages/landed-light.svg"><img src="docs/stages/landed-dark.svg" width="480" alt="Landed: the turn is done, the rocket is back on the pad and every stage is lit."></picture></td>
+<td><b>LANDED</b><br>The turn is done. The rocket is back on the pad, every stage is lit, and the status line counts the tokens left again.</td></tr>
+</table>
+
 ## Install
 
 ```
