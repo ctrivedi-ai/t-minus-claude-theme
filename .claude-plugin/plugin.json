@@ -1,6 +1,6 @@
 {
   "name": "t-minus",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "A launch-themed look for the desktop app: Night Launch and Stainless Day colors, a rocket backdrop that lifts off while Claude works, a T-minus status line and a flight-stage tracker above the prompt.",
   "license": "Apache-2.0",
   "types": "./types/index.d.ts",

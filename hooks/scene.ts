@@ -29,7 +29,8 @@ const CLOUDS = Array.from({ length: 9 }, (_, i) => {
 const looped = (cls: string, body: string) =>
   `<g class="${cls}"><g>${body}</g><g transform="translate(0 -${H})">${body}</g></g>`
 
-// Rocket parts, in the 400 x 1000 frame pinned to the window's right edge. Booster foot at y 810, centre x 250.
+// Rocket parts, in a 400 x 1000 frame. Booster foot at y 810, centre x 250. The frame sits at the window's left, scaled to .75 and centred,
+// so the rocket clears the side panes and survives the top and bottom crop of a short, wide window.
 const TOWER = (() => {
   let d = 'M170 810V420M200 810V420'
   for (let y = 810; y > 430; y -= 30) d += `M170 ${y}L200 ${y - 30}M200 ${y}L170 ${y - 30}`
@@ -86,7 +87,7 @@ const STYLE = `
 @keyframes t-puff{0%{opacity:.35;transform:translate(0,0) scale(1)}100%{opacity:0;transform:translate(0,-40px) scale(2.6)}}
 .t-flame{transform-origin:250px 812px;animation:t-flicker .9s ease-in-out infinite alternate}
 @keyframes t-flicker{to{transform:scaleY(.9)}}
-.t-climb{transform:translateY(-280px);animation:t-climb 4s ease-in}
+.t-climb{transform:translateY(-200px);animation:t-climb 4s ease-in}
 @keyframes t-climb{from{transform:translateY(0)}}
 .t-away{transform:translateY(760px);animation:t-away 7s ease-in}
 @keyframes t-away{0%,30%{transform:translateY(0)}}
@@ -109,7 +110,7 @@ export function sceneSvg(id: SceneId): string {
   const sky = flying
     ? looped('t-stars t-stream', STARS) + looped('t-clouds t-stream-fast', CLOUDS)
     : `<g class="t-stars t-twinkle">${STARS}</g><g class="t-clouds"><g class="t-drift">${CLOUDS}${CLOUDS.replace(/cx="([\d.]+)"/g, (_, x) => `cx="${n(Number(x) + W)}"`)}</g></g>`
-  const ground = `<rect x="-4000" y="810" width="4800" height="400" class="t-ground"/><rect x="204" y="804" width="92" height="6" class="t-pad"/>${TOWER}`
+  const ground = `<rect x="-4000" y="810" width="8000" height="1000" class="t-ground"/><rect x="204" y="804" width="92" height="6" class="t-pad"/>${TOWER}`
   const rocket = flying ? `<g class="t-climb">${FLAME}${ROCKET}</g>` : `${PUFFS}${ROCKET}`
 
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice">
@@ -117,7 +118,7 @@ export function sceneSvg(id: SceneId): string {
 <rect width="${W}" height="${H}" fill="url(#t-sky)"/>
 <circle cx="1380" cy="170" r="170" fill="url(#t-sun-glow)" class="t-sun"/>
 ${sky}
-<svg x="0" y="0" width="${W}" height="${H}" viewBox="0 0 400 1000" preserveAspectRatio="xMaxYMid meet" overflow="visible">
+<svg x="0" y="0" width="${W}" height="${H}" viewBox="-20 -80 533 1333" preserveAspectRatio="xMinYMid meet" overflow="visible">
 <g${flying ? ' class="t-away"' : ''}>${ground}</g>
 ${rocket}
 </svg>

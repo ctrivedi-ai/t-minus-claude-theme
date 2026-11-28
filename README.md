@@ -8,7 +8,7 @@
 <p align="center">
   <a href="https://github.com/ctrivedi-ai/t-minus-claude-theme/actions/workflows/secret-scan.yml"><img src="https://github.com/ctrivedi-ai/t-minus-claude-theme/actions/workflows/secret-scan.yml/badge.svg?branch=main" alt="Secret scan"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-788c5d" alt="Apache-2.0 license"></a>
-  <a href="https://github.com/ctrivedi-ai/t-minus-claude-theme/releases/latest"><img src="https://img.shields.io/badge/release-v0.1.0-ff6a1a" alt="Latest release"></a>
+  <a href="https://github.com/ctrivedi-ai/t-minus-claude-theme/releases/latest"><img src="https://img.shields.io/badge/release-v0.1.1-ff6a1a" alt="Latest release"></a>
 </p>
 
 ```
