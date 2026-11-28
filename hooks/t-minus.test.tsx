@@ -50,7 +50,17 @@ test('a turn lifts off, then lands, on every surface', async ($, on) => {
     await ui.unmount()
   }
 
+  // The band redraws on each mount, so each step is read fresh.
+  const now = async () => {
+    const band = await $.ui.mount({ ...BAND, surface: 'desktop' })
+    const text = (await band.find({ type: 'Text', text: /◉/ }))?.text
+    await band.unmount()
+    return text
+  }
   await $.tool.call({ tool: 'Bash', command: 'ls' })
+  expect(await now()).toBe('◉ MAX-Q  ')
+  await $.tool.call({ tool: 'Agent', prompt: 'look' } as never)
+  expect(await now()).toBe('◉ STAGE SEP  ')
   await $.turn.complete({ turnId: 't1', reason: 'completed' } as never)
 
   const ui = await $.ui.mount({ ...BAND, surface: 'desktop' })
