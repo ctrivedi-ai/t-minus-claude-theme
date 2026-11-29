@@ -62,21 +62,45 @@ const PUFFS = [0, 1, 2, 3, 4, 5]
   .map(i => `<circle cx="${i % 2 ? 272 : 228}" cy="806" r="10" class="t-puff" style="animation-delay:-${(i * 0.9).toFixed(1)}s"/>`)
   .join('')
 
-const STYLE = `
-.t-sky-top{stop-color:#03050c}.t-sky-low{stop-color:#0c1426}
-.t-stars{fill:#ffffff}.t-clouds{fill:#ffffff;opacity:0}
-.t-ground{fill:#0a0f18}.t-pad{fill:#1a2233}.t-tower{stroke:#2c3648}
-.t-steel-a{stop-color:#5b6574}.t-steel-b{stop-color:#d9dee5}.t-steel-c{stop-color:#9aa3af}
-.t-dark{fill:#4a525e}.t-grid{stroke:#2e343c}.t-seam{fill:#000000;opacity:.18}
-.t-accent,.t-beacon{fill:#ff6a1a}.t-puff{fill:#dfe6ee;opacity:0}
-.t-sun{opacity:0}
-@media (prefers-color-scheme: light){
-.t-sky-top{stop-color:#bfd9f2}.t-sky-low{stop-color:#f7efe6}
-.t-stars{opacity:0}.t-clouds{opacity:.75}
-.t-ground{fill:#c9cfd6}.t-pad{fill:#9aa3ae}.t-tower{stroke:#8d96a2}
-.t-steel-a{stop-color:#6e7784}.t-steel-b{stop-color:#f4f6f8}.t-steel-c{stop-color:#aeb6c0}
-.t-dark{fill:#5f6772}.t-accent,.t-beacon{fill:#e8550f}.t-sun{opacity:1}
+/** One palette's backdrop colors. A night sky shows stars and a glow; a day sky shows clouds and the sun. */
+export type Ink = {
+  sky: 'night' | 'day'
+  skyTop: string; skyLow: string; stars: string
+  ground: string; pad: string; tower: string
+  steel: [string, string, string]; dark: string; grid: string
+  accent: string; puff: string
+  /** Outer, middle and core flame colors. */
+  flame: [string, string, string]
+  /** The soft disc at the top right: the sun by day, a nebula or aurora glow by night. */
+  glow: string; glowOpacity: number
 }
+
+export const NIGHT: Ink = {
+  sky: 'night', skyTop: '#03050c', skyLow: '#0c1426', stars: '#ffffff',
+  ground: '#0a0f18', pad: '#1a2233', tower: '#2c3648',
+  steel: ['#5b6574', '#d9dee5', '#9aa3af'], dark: '#4a525e', grid: '#2e343c',
+  accent: '#ff6a1a', puff: '#dfe6ee', flame: ['#ff5a14', '#ff9632', '#fff0c8'], glow: '#fff0d2', glowOpacity: 0,
+}
+
+export const DAY: Ink = {
+  ...NIGHT, sky: 'day', skyTop: '#bfd9f2', skyLow: '#f7efe6',
+  ground: '#c9cfd6', pad: '#9aa3ae', tower: '#8d96a2',
+  steel: ['#6e7784', '#f4f6f8', '#aeb6c0'], dark: '#5f6772', accent: '#e8550f', glowOpacity: 1,
+}
+
+const inkCss = (k: Ink) => `
+.t-sky-top{stop-color:${k.skyTop}}.t-sky-low{stop-color:${k.skyLow}}
+.t-stars{fill:${k.stars};opacity:${k.sky === 'night' ? 1 : 0}}.t-clouds{fill:#ffffff;opacity:${k.sky === 'day' ? 0.75 : 0}}
+.t-ground{fill:${k.ground}}.t-pad{fill:${k.pad}}.t-tower{stroke:${k.tower}}
+.t-steel-a{stop-color:${k.steel[0]}}.t-steel-b{stop-color:${k.steel[1]}}.t-steel-c{stop-color:${k.steel[2]}}
+.t-dark{fill:${k.dark}}.t-grid{stroke:${k.grid}}
+.t-accent,.t-beacon{fill:${k.accent}}.t-puff{fill:${k.puff}}
+.t-fa{stop-color:${k.flame[0]}}.t-fb{stop-color:${k.flame[1]}}.t-fc{stop-color:${k.flame[2]}}
+.t-glow{stop-color:${k.glow}}.t-sun{opacity:${k.glowOpacity}}
+`
+
+const STYLE = `
+.t-seam{fill:#000000;opacity:.18}.t-puff{opacity:0}
 .t-beacon{animation:t-blink 2.4s ease-in-out infinite}
 @keyframes t-blink{50%{opacity:.25}}
 .t-twinkle{animation:t-twinkle 5s ease-in-out infinite}
@@ -99,13 +123,14 @@ const STYLE = `
 const DEFS = `<defs>
 <linearGradient id="t-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="t-sky-top"/><stop offset="1" class="t-sky-low"/></linearGradient>
 <linearGradient id="t-steel" x1="226" y1="0" x2="274" y2="0" gradientUnits="userSpaceOnUse"><stop offset="0" class="t-steel-a"/><stop offset=".35" class="t-steel-b"/><stop offset=".6" class="t-steel-c"/><stop offset="1" class="t-steel-a"/></linearGradient>
-<linearGradient id="t-flame-a" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff5a14" stop-opacity=".45"/><stop offset="1" stop-color="#ff5010" stop-opacity="0"/></linearGradient>
-<linearGradient id="t-flame-b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff9632" stop-opacity=".8"/><stop offset="1" stop-color="#ff5010" stop-opacity="0"/></linearGradient>
-<linearGradient id="t-flame-c" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff0c8"/><stop offset="1" stop-color="#ffb060" stop-opacity="0"/></linearGradient>
-<radialGradient id="t-sun-glow"><stop offset="0" stop-color="#fff0d2" stop-opacity=".95"/><stop offset="1" stop-color="#fff0d2" stop-opacity="0"/></radialGradient>
+<linearGradient id="t-flame-a" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="t-fa" stop-opacity=".45"/><stop offset="1" class="t-fa" stop-opacity="0"/></linearGradient>
+<linearGradient id="t-flame-b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="t-fb" stop-opacity=".8"/><stop offset="1" class="t-fa" stop-opacity="0"/></linearGradient>
+<linearGradient id="t-flame-c" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="t-fc"/><stop offset="1" class="t-fb" stop-opacity="0"/></linearGradient>
+<radialGradient id="t-sun-glow"><stop offset="0" class="t-glow" stop-opacity=".95"/><stop offset="1" class="t-glow" stop-opacity="0"/></radialGradient>
 </defs>`
 
-export function sceneSvg(id: SceneId): string {
+/** The scene in one palette, or, given a light one too, switching between them with the app's light or dark mode. */
+export function sceneSvg(id: SceneId, ink: Ink = NIGHT, light: Ink | undefined = ink === NIGHT ? DAY : undefined): string {
   const flying = id === 'flight'
   const sky = flying
     ? looped('t-stars t-stream', STARS) + looped('t-clouds t-stream-fast', CLOUDS)
@@ -114,7 +139,7 @@ export function sceneSvg(id: SceneId): string {
   const rocket = flying ? `<g class="t-climb">${FLAME}${ROCKET}</g>` : `${PUFFS}${ROCKET}`
 
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice">
-<style>${STYLE}</style>${DEFS}
+<style>${inkCss(ink)}${light ? `@media (prefers-color-scheme: light){${inkCss(light)}}` : ''}${STYLE}</style>${DEFS}
 <rect width="${W}" height="${H}" fill="url(#t-sky)"/>
 <circle cx="1380" cy="170" r="170" fill="url(#t-sun-glow)" class="t-sun"/>
 ${sky}

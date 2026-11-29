@@ -1,6 +1,8 @@
 import { expect, test } from 'claude-code/testing'
+import type { TestBody } from 'claude-code/testing'
 
 import { LANDED, MAX_Q, STAGE_SEP, elapsed, stageAfterTool, tokensLeft } from './flight'
+import { PALETTES, PALETTE_IDS } from './palettes'
 import { sceneSvg } from './scene'
 
 const BAND = {
@@ -30,6 +32,64 @@ test('both scenes stay inside the engine limits', async () => {
     expect(svg.length < 131_072).toBe(true)
     expect(/<image|href|CDATA|<!--/.test(svg)).toBe(false)
   }
+})
+
+test('every palette paints and fits', async () => {
+  for (const id of PALETTE_IDS) {
+    const p = PALETTES[id]
+    expect([id, p.problems.filter(line => line.startsWith("Desktop won't paint"))]).toEqual([id, []])
+    for (const scene of ['pad', 'flight'] as const) {
+      const svg = sceneSvg(scene, p.ink, p.light)
+      expect(svg.length < 131_072).toBe(true)
+      expect(svg.includes(p.ink.accent)).toBe(true)
+    }
+  }
+})
+
+// Opens a session that records what the mod asks of the theme and the settings.
+async function session($: Parameters<TestBody>[0], on: Parameters<TestBody>[1], oldVariant?: string) {
+  const looks: { scene?: string; mode?: string }[] = []
+  const saved: unknown[] = []
+  let kept = oldVariant
+  on('store.get', () => ({ value: kept }))
+  on('store.delete', () => {
+    kept = undefined
+    return { value: undefined }
+  })
+  on('command.register', () => ({ value: { command: 't-minus' } }))
+  on('theme.set', (_, e) => {
+    looks.push({ scene: (e.backdrop as { scene?: string } | undefined)?.scene, mode: e.overrideColorScheme })
+    return { value: { isDrawn: true, requestId: 'r1' } }
+  })
+  on('config.set', (_, e) => {
+    saved.push([e.key, e.value])
+    return { value: e.value }
+  })
+  on('session.usage', () => ({ value: { startedAt: 0, context: { tokens: 1000, window: 200_000 }, rateLimits: [] } }))
+  on('session.start', (_, e) => ({ cwd: e.cwd }))
+  await $.session.start({ cwd: '/', surface: 'desktop', isInteractive: true })
+  return { looks, saved }
+}
+
+test('/t-minus mars switches the look and saves the setting', async ($, on) => {
+  const { looks, saved } = await session($, on)
+  expect(looks.at(-1)).toEqual({ scene: 'pad', mode: undefined })
+  const reply = await $.command.run({ command: 't-minus', args: 'Mars' } as never)
+  expect((reply as { text: string }).text).toBe('T-Minus: Mars.')
+  expect(looks.at(-1)).toEqual({ scene: 'mars-pad', mode: 'dark' })
+  expect(saved).toEqual([['t-minus.palette', 'mars']])
+  expect(((await $.command.run({ command: 't-minus', args: 'pluto' } as never)) as { text: string }).text).toContain('T-Minus is on mars')
+})
+
+test('the setting picks the palette at start', { options: { palette: 'nebula' } }, async ($, on) => {
+  const { looks } = await session($, on)
+  expect(looks.at(-1)).toEqual({ scene: 'nebula-pad', mode: 'dark' })
+})
+
+test('a 0.1 pick of /t-minus night moves to the setting', async ($, on) => {
+  const { looks, saved } = await session($, on, 'night')
+  expect(saved).toEqual([['t-minus.palette', 'night']])
+  expect(looks.at(-1)).toEqual({ scene: 'pad', mode: 'dark' })
 })
 
 test('a turn lifts off, then lands, on every surface', async ($, on) => {
