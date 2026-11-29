@@ -1,5 +1,6 @@
 // Builds docs/hero-dark.svg and docs/hero-light.svg for the T-Minus README.
-// Usage: node hero.mjs <plugin dir>. The chat sits right of the rocket, which the scene pins to the left.
+// Also docs/stages/<stage>-<mode>.svg and docs/palettes/<palette>.svg, one flight scene per palette.
+// Usage: npx tsx docs/hero.mjs <plugin dir> (tsx, as hooks/palettes.ts imports without extensions). The chat sits right of the rocket, which the scene pins to the left.
 import { writeFileSync, mkdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
@@ -118,4 +119,10 @@ for (const mode of ['dark', 'light']) {
   writeFileSync(join(dir, `docs/hero-${mode}.svg`), hero(mode))
   STAGES.forEach((name, i) => writeFileSync(join(dir, `docs/stages/${name.toLowerCase().replace(' ', '-')}-${mode}.svg`), hero(mode, i)))
 }
-console.log('wrote docs/hero-{dark,light}.svg and docs/stages/<stage>-{dark,light}.svg')
+const { PALETTES } = await import(pathToFileURL(join(dir, 'hooks/palettes.ts')).href)
+mkdirSync(join(dir, 'docs/palettes'), { recursive: true })
+for (const [id, p] of Object.entries(PALETTES)) {
+  // 'auto' is night or day by the app's mode, so it has no picture of its own; 'day' is the light half of the shared scene.
+  if (id !== 'auto') writeFileSync(join(dir, `docs/palettes/${id}.svg`), sceneSvg('flight', id === 'day' ? p.light : p.ink, undefined))
+}
+console.log('wrote docs/hero-{dark,light}.svg, docs/stages/<stage>-{dark,light}.svg and docs/palettes/<palette>.svg')

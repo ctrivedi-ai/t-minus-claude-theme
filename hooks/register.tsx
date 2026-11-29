@@ -1,29 +1,30 @@
 import { atom, read, update } from 'claude-code'
 import type { EngineInterface, Register, ThemeSetArgs, Timer } from 'claude-code'
 
-import { COLORS, COLOR_PROBLEMS } from './colors'
 import { COUNTDOWN, LANDED, LIFTOFF, STAGES, elapsed, stageAfterTool, tokensLeft } from './flight'
-import { sceneSvg } from './scene'
+import { PALETTES, PALETTE_IDS, isPalette } from './palettes'
+import type { PaletteId } from './palettes'
+import { SCENES, sceneSvg } from './scene'
 import type { SceneId } from './scene'
 
 const PLUGIN = 't-minus'
-const VARIANT_KEY = 'variant'
-const VARIANTS = { night: 'dark', day: 'light', auto: undefined } as const
-type Variant = keyof typeof VARIANTS
+const SETTING = `${PLUGIN}.palette`
+// Before 0.2.0 `/t-minus night|day` was kept here; it moves to the setting once.
+const OLD_VARIANT_KEY = 'variant'
 
 const stage = atom({ plugin: 't-minus', key: 'stage' } as const, COUNTDOWN)
-const SVG: Record<string, string> = { pad: sceneSvg('pad'), flight: sceneSvg('flight') }
+// Every palette's two scenes, by the name the backdrop asks for: 'pad', 'flight', 'mars-pad', 'mars-flight'...
+const SVG: Record<string, string> = Object.fromEntries(
+  Object.values(PALETTES).flatMap(p => SCENES.map(id => [`${p.scenes}${id}`, sceneSvg(id, p.ink, p.light)])),
+)
 
-async function variantOf($: EngineInterface): Promise<Variant> {
-  const kept = await $.store.get(VARIANT_KEY)
-  return kept === 'night' || kept === 'day' ? kept : 'auto'
-}
+let chosen: PaletteId = 'auto'
 
 async function setLook($: EngineInterface, scene: SceneId) {
-  const mode = VARIANTS[await variantOf($)]
+  const { colors, mode, scenes } = PALETTES[chosen]
   const look: ThemeSetArgs = {
-    colors: COLORS,
-    backdrop: { scene, glass: { blur: 10, opacity: 0.45 } },
+    colors,
+    backdrop: { scene: `${scenes}${scene}`, glass: { blur: 10, opacity: 0.45 } },
     ...(mode ? { overrideColorScheme: mode } : {}),
   }
   try {
@@ -39,13 +40,20 @@ async function showTokens($: EngineInterface) {
   $.ui.status(tokensLeft(context))
 }
 
-export const register: Register = on => {
+export const register: Register = (on, options) => {
   let ticker: Timer | undefined
+  chosen = isPalette(options.palette) ? options.palette : 'auto'
 
   on('session.start', async ($, e, next) => {
-    const unpainted = COLOR_PROBLEMS.find(line => line.startsWith("Desktop won't paint"))
+    const old = await $.store.get(OLD_VARIANT_KEY)
+    if (old !== undefined) {
+      await $.store.delete(OLD_VARIANT_KEY)
+      // An old pick wins only over the default, and only if the setting takes it.
+      if (chosen === 'auto' && isPalette(old) && !(await $.config.set({ key: SETTING, value: old })).deny) chosen = old
+    }
+    const unpainted = PALETTES[chosen].problems.find(line => line.startsWith("Desktop won't paint"))
     if (unpainted) $.ui.toast(unpainted)
-    await $.command.register({ name: PLUGIN, description: 'T-Minus look: night, day or auto (follow the app)' })
+    await $.command.register({ name: PLUGIN, description: 'T-Minus look: auto, night, day, mars, aurora, nebula, splashdown or solar', argumentHint: PALETTE_IDS.join(' | ') })
     await setLook($, 'pad')
     await showTokens($)
     return next(e)
@@ -53,12 +61,14 @@ export const register: Register = on => {
 
   on('command.run', { command: PLUGIN }, async ($, e) => {
     const asked = e.args.trim().toLowerCase()
-    if (!Object.hasOwn(VARIANTS, asked)) {
-      return { text: `T-Minus is on ${await variantOf($)}. Use /t-minus night, /t-minus day or /t-minus auto.` }
+    if (!isPalette(asked)) {
+      return { text: `T-Minus is on ${chosen}. Use /t-minus ${PALETTE_IDS.join(', ')}.` }
     }
-    await $.store.set(VARIANT_KEY, asked)
+    chosen = asked
     await setLook($, ticker ? 'flight' : 'pad')
-    return { text: `T-Minus: ${asked === 'night' ? 'Night Launch' : asked === 'day' ? 'Stainless Day' : 'following the app’s light or dark mode'}.` }
+    // The setting keeps the pick for later sessions; this session shows it either way.
+    const { deny } = await $.config.set({ key: SETTING, value: asked }).catch((error: unknown) => ({ deny: String(error) }))
+    return { text: `T-Minus: ${PALETTES[asked].label}.${deny ? ` (Not saved for later sessions: ${deny})` : ''}` }
   })
 
   on('turn.start', async ($, e, next) => {

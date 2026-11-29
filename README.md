@@ -8,7 +8,7 @@
 <p align="center">
   <a href="https://github.com/ctrivedi-ai/t-minus-claude-theme/actions/workflows/secret-scan.yml"><img src="https://github.com/ctrivedi-ai/t-minus-claude-theme/actions/workflows/secret-scan.yml/badge.svg?branch=main" alt="Secret scan"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-788c5d" alt="Apache-2.0 license"></a>
-  <a href="https://github.com/ctrivedi-ai/t-minus-claude-theme/releases/latest"><img src="https://img.shields.io/badge/release-v0.1.1-ff6a1a" alt="Latest release"></a>
+  <a href="https://github.com/ctrivedi-ai/t-minus-claude-theme/releases/latest"><img src="https://img.shields.io/badge/release-v0.2.0-ff6a1a" alt="Latest release"></a>
 </p>
 
 ```
@@ -29,7 +29,7 @@ If T-Minus makes your sessions a little more fun, star the repo so other Claude 
 
 ## What you get
 
-- **Night Launch and Stainless Day.** Deep-space navy with ignition orange by night, brushed steel and morning sky by day. The look follows the app's light or dark mode, or you can pin one variant.
+- **Seven palettes.** Night Launch and Stainless Day follow the app's light or dark mode, or you can pin one. Mars, Aurora, Nebula, Splashdown and Solar Flare are night skies of their own: each recolors the app, the sky, the glow and the engine flame.
 - **Rocket backdrop.** A steel two-stage rocket waits on the pad beside its tower, venting. When Claude starts working, it lifts off: the pad drops away, the engines burn and stars (or clouds, by day) stream past. When the turn ends, it's back on the pad.
 - **T-minus status line.** While Claude works, mission elapsed time counts up: `T+01:42`. Otherwise it counts down the tokens left in the context window: `T-142k tokens`.
 - **Flight-stage tracker.** A row above the prompt follows each turn: `COUNTDOWN → LIFTOFF → MAX-Q → STAGE SEP → LANDED`. Liftoff is a turn starting, Max-Q is tools running, Stage Sep is a subagent splitting off, and Landed is the turn ending.
@@ -59,12 +59,14 @@ Answer `y` to add the marketplace, then pick a scope.
 
 ## Use
 
-- `/t-minus night` pins Night Launch.
-- `/t-minus day` pins Stainless Day.
-- `/t-minus auto` follows the app's light or dark mode (the default).
-- `/t-minus` says which one is on.
+Pick a palette with `/t-minus <name>`, or in the mod's settings under **Palette**:
 
-Your choice is kept across sessions.
+<table><tr><td align="center"><img src="docs/palettes/night.svg" width="200" alt="The Night Launch palette: the rocket climbing through its sky."><br><code>night</code> · Night Launch</td><td align="center"><img src="docs/palettes/day.svg" width="200" alt="The Stainless Day palette: the rocket climbing through its sky."><br><code>day</code> · Stainless Day</td><td align="center"><img src="docs/palettes/mars.svg" width="200" alt="The Mars palette: the rocket climbing through its sky."><br><code>mars</code> · Mars</td><td align="center"><img src="docs/palettes/aurora.svg" width="200" alt="The Aurora palette: the rocket climbing through its sky."><br><code>aurora</code> · Aurora</td></tr><tr><td align="center"><img src="docs/palettes/nebula.svg" width="200" alt="The Nebula palette: the rocket climbing through its sky."><br><code>nebula</code> · Nebula</td><td align="center"><img src="docs/palettes/splashdown.svg" width="200" alt="The Splashdown palette: the rocket climbing through its sky."><br><code>splashdown</code> · Splashdown</td><td align="center"><img src="docs/palettes/solar.svg" width="200" alt="The Solar Flare palette: the rocket climbing through its sky."><br><code>solar</code> · Solar Flare</td></tr></table>
+
+- `/t-minus auto` follows the app's light or dark mode with Night Launch and Stainless Day (the default).
+- `/t-minus` says which palette is on.
+
+Your choice is kept across sessions in the **Palette** setting.
 
 ## What it can't change
 

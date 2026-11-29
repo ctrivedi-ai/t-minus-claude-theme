@@ -1,9 +1,18 @@
 {
   "name": "t-minus",
-  "version": "0.1.1",
-  "description": "A launch-themed look for the desktop app: Night Launch and Stainless Day colors, a rocket backdrop that lifts off while Claude works, a T-minus status line and a flight-stage tracker above the prompt.",
+  "version": "0.2.0",
+  "description": "A launch-themed look for the desktop app: seven palettes (Night Launch, Stainless Day, Mars, Aurora, Nebula, Splashdown, Solar Flare), a rocket backdrop that lifts off while Claude works, a T-minus status line and a flight-stage tracker above the prompt.",
   "license": "Apache-2.0",
   "types": "./types/index.d.ts",
+  "userConfig": {
+    "palette": {
+      "type": "string",
+      "title": "Palette",
+      "description": "The T-Minus look. auto follows the app's light or dark mode; night is Night Launch, day is Stainless Day; mars, aurora, nebula, splashdown and solar are night skies of their own. /t-minus <name> changes it too.",
+      "default": "auto",
+      "options": ["auto", "night", "day", "mars", "aurora", "nebula", "splashdown", "solar"]
+    }
+  },
   "author": {
     "name": "ctrivedi-ai",
     "url": "https://github.com/ctrivedi-ai"
