@@ -1,5 +1,5 @@
 // Builds docs/hero-dark.svg and docs/hero-light.svg for the T-Minus README.
-// Also docs/stages/<stage>-<mode>.svg and docs/palettes/<palette>.svg, one flight scene per palette.
+// Also docs/stages/<stage>-<mode>.svg, docs/palettes/<palette>.svg (one flight scene per palette) and docs/palettes/hero-<palette>.svg.
 // Usage: npx tsx docs/hero.mjs <plugin dir> (tsx, as hooks/palettes.ts imports without extensions). The chat sits right of the rocket, which the scene pins to the left.
 import { writeFileSync, mkdirSync } from 'node:fs'
 import { join } from 'node:path'
@@ -7,11 +7,18 @@ import { pathToFileURL } from 'node:url'
 
 const dir = process.argv[2]
 const { sceneSvg } = await import(pathToFileURL(join(dir, 'hooks/scene.ts')).href)
+const { PALETTES } = await import(pathToFileURL(join(dir, 'hooks/palettes.ts')).href)
 
 // Night Launch / Stainless Day, from hooks/colors.ts. Frame colors stay neutral: the mod can't theme the app's frame.
 const PAL = {
   dark: { frame: '#1f1e1d', frameLine: '#3d3c38', frameText: '#8f8c83', glass: '#0f1727', glassOp: 0.78, line: '#22304a', text: '#e6ebf2', sub: '#b4becc', muted: '#8a96a8', accent: '#ff6a1a', ok: '#4ce0b3', input: '#0b1220', send: '#d97757' },
   light: { frame: '#f5f4ef', frameLine: '#dedcd1', frameText: '#77746c', glass: '#f7f9fb', glassOp: 0.82, line: '#cfd6de', text: '#141a22', sub: '#3a4450', muted: '#56616f', accent: '#e8550f', ok: '#0f8f6e', input: '#eef1f4', send: '#d97757' },
+}
+
+// A mission palette's chat colors, from its dark gray ramp: the same steps Night Launch's PAL.dark uses.
+function missionPal(id) {
+  const g = PALETTES[id].colors.inputs.dark
+  return { ...PAL.dark, glass: g['gray-830'], line: g['gray-750'], text: g['gray-50'], sub: g['gray-200'], muted: g['gray-400'], accent: PALETTES[id].ink.accent, input: g['gray-850'] }
 }
 
 const W = 900, H = 600, TOP = 40
@@ -21,11 +28,13 @@ const MONO = `ui-monospace, 'SF Mono', 'Cascadia Mono', Consolas, Menlo, monospa
 const STAGES = ['COUNTDOWN', 'LIFTOFF', 'MAX-Q', 'STAGE SEP', 'LANDED']
 const MAX_Q = 2, LANDED = 4
 
-function hero(mode, now = MAX_Q) {
-  const p = PAL[mode]
+// palette: a mission id from PALETTES; omitted, the shared Night/Day look for mode.
+function hero(mode, now = MAX_Q, palette) {
+  const p = palette ? missionPal(palette) : PAL[mode]
+  const name = palette ? PALETTES[palette].label : mode === 'dark' ? 'Night Launch' : 'Stainless Day'
   const flying = now > 0 && now < LANDED
   // Force the scene's own light/dark switch, so each file shows one variant whatever the viewer's system says.
-  const scene = sceneSvg(flying ? 'flight' : 'pad')
+  const scene = (palette ? sceneSvg(flying ? 'flight' : 'pad', PALETTES[palette].ink) : sceneSvg(flying ? 'flight' : 'pad'))
     .replace('@media (prefers-color-scheme: light)', mode === 'light' ? '@media all' : '@media not all')
     .replace('<svg xmlns="http://www.w3.org/2000/svg" viewBox', `<svg x="0" y="${TOP}" width="${W}" height="${H - TOP}" viewBox`)
 
@@ -68,7 +77,7 @@ function hero(mode, now = MAX_Q) {
     'When the turn ends, the rocket is back on the pad, every stage is lit and the status line counts the tokens left'][now]
 
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-labelledby="t d">
-<title id="t">T-Minus in the Claude desktop app, ${mode === 'dark' ? 'Night Launch' : 'Stainless Day'}</title>
+<title id="t">T-Minus in the Claude desktop app, ${name}</title>
 <desc id="d">An illustration. ${moment}.</desc>
 <style>
 text{font-family:${SANS};font-size:14px;fill:${p.text}}
@@ -119,10 +128,11 @@ for (const mode of ['dark', 'light']) {
   writeFileSync(join(dir, `docs/hero-${mode}.svg`), hero(mode))
   STAGES.forEach((name, i) => writeFileSync(join(dir, `docs/stages/${name.toLowerCase().replace(' ', '-')}-${mode}.svg`), hero(mode, i)))
 }
-const { PALETTES } = await import(pathToFileURL(join(dir, 'hooks/palettes.ts')).href)
 mkdirSync(join(dir, 'docs/palettes'), { recursive: true })
 for (const [id, p] of Object.entries(PALETTES)) {
   // 'auto' is night or day by the app's mode, so it has no picture of its own; 'day' is the light half of the shared scene.
-  if (id !== 'auto') writeFileSync(join(dir, `docs/palettes/${id}.svg`), sceneSvg('flight', id === 'day' ? p.light : p.ink, undefined))
+  if (id === 'auto') continue
+  writeFileSync(join(dir, `docs/palettes/${id}.svg`), sceneSvg('flight', id === 'day' ? p.light : p.ink, undefined))
+  writeFileSync(join(dir, `docs/palettes/hero-${id}.svg`), id === 'night' ? hero('dark') : id === 'day' ? hero('light') : hero('dark', MAX_Q, id))
 }
-console.log('wrote docs/hero-{dark,light}.svg, docs/stages/<stage>-{dark,light}.svg and docs/palettes/<palette>.svg')
+console.log('wrote docs/hero-{dark,light}.svg, docs/stages/<stage>-{dark,light}.svg and docs/palettes/{,hero-}<palette>.svg')
